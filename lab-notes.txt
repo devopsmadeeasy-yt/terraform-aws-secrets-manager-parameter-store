@@ -1,0 +1,22 @@
+Credential-free dev example. Terraform 1.11.x and AWS provider 6.0.0.
+The secret resource creates only metadata, NOT a usable secret version.
+An authorized operator or rotation workflow must populate a value out of band
+before a real application can retrieve it. No actual value is provided here.
+The SSM String is deliberately nonsecret; real secret values must not be
+committed, placed in ordinary Terraform values/data sources or printed.
+For real use supply a configured SDK client with the workload's temporary
+credentials in us-west-2. Grant GetSecretValue or GetParameter on the exact
+resource ARN, plus KMS decrypt if required by the key. Never log returned values.
+The Python functions use injected clients. Their local tests use fake clients,
+no boto3 installation, network calls or AWS credentials. Real runtime must
+handle missing values, denied access, service errors and safe caching.
+Only init -backend=false, validate, terraform test and local unittest are
+intended. No apply, secret population, rotation or live API request.
+Delete the disposable directory; no cloud resources to destroy.
+References:
+https://docs.aws.amazon.com/systems-manager/latest/userguide/what-is-a-parameter.html
+https://docs.aws.amazon.com/secretsmanager/latest/apireference/API_GetSecretValue.html
+https://docs.aws.amazon.com/systems-manager/latest/APIReference/API_GetParameter.html
+https://registry.terraform.io/providers/hashicorp/aws/6.0.0/docs/resources/secretsmanager_secret
+https://registry.terraform.io/providers/hashicorp/aws/6.0.0/docs/resources/ssm_parameter
+https://developer.hashicorp.com/terraform/language/tests/mocking
